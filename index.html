@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOS MAMÍFEROS - Test rápido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fondo-1:#2d0a3d;
+    --fondo-2:#5e1f6e;
+    --rosa-vivo:#ff5d8f;
+    --rosa-claro:#ffb8d0;
+    --rosa-pastel:#ffe0ec;
+    --magenta:#d63384;
+    --morado:#b88dff;
+    --morado-claro:#dcc6ff;
+    --lila:#a16bd1;
+    --crema:#fff0f6;
+    --amarillo:#ffd23f;
+    --verde-ok:#43d675;
+    --verde-ok-osc:#0f9c4a;
+    --rojo:#ff5874;
+    --rojo-osc:#d62f4d;
+    --blanco:#ffffff;
+    --texto-osc:#2e0d3a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255,93,143,.40), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(184,141,255,.50), transparent 50%),
+      linear-gradient(180deg, var(--fondo-2) 0%, var(--fondo-1) 100%);
+    color:var(--blanco);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* burbujas decorativas rosadas */
+  .burbuja{
+    position:fixed;
+    bottom:-60px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(255,184,208,.6), rgba(184,141,255,.06));
+    border:1px solid rgba(255,255,255,.18);
+    animation:subir linear infinite;
+    z-index:0;
+    pointer-events:none;
+  }
+  @keyframes subir{
+    0%{transform:translateY(0) translateX(0);opacity:0;}
+    10%{opacity:.7;}
+    90%{opacity:.5;}
+    100%{transform:translateY(-115vh) translateX(40px);opacity:0;}
+  }
+
+  .marco{
+    width:100%;
+    max-width:640px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:28px;
+    padding:26px 24px 30px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+    backdrop-filter:blur(6px);
+    position:relative;
+    z-index:1;
+  }
+
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    text-align:center;
+    line-height:1.05;
+  }
+
+  /* ---------- INICIO ---------- */
+  #inicio{text-align:center;animation:aparece .5s ease;}
+  #inicio .titulo-grande{
+    font-size:clamp(2.2rem,8.5vw,3.4rem);
+    background:linear-gradient(180deg,var(--rosa-claro),var(--rosa-vivo));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 4px 0 rgba(0,0,0,.18);
+    margin-bottom:6px;
+  }
+  #inicio .sub{
+    font-family:'Fredoka',sans-serif;
+    font-size:1.15rem;color:var(--crema);margin-bottom:20px;font-weight:500;
+  }
+  .tarjeta-info{
+    background:rgba(45,10,61,.55);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:18px;
+    padding:16px 20px;
+    margin:0 auto 22px;
+    text-align:left;
+    font-size:1rem;
+    line-height:1.6;
+    max-width:440px;
+  }
+  .tarjeta-info b{color:var(--rosa-claro);}
+  .tarjeta-info .linea{display:flex;align-items:center;gap:10px;margin:6px 0;}
+  .punto{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .punto.t{background:var(--rosa-vivo);}
+  .punto.a{background:var(--amarillo);}
+  .punto.c{background:var(--morado);}
+
+  /* ---------- NOMBRE ---------- */
+  .campo-nombre{max-width:440px;margin:0 auto 22px;text-align:left;}
+  .campo-nombre label{
+    display:block;font-family:'Fredoka',sans-serif;font-weight:500;
+    color:var(--crema);margin-bottom:8px;font-size:1.05rem;
+  }
+  #nombre{
+    width:100%;
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:1.1rem;
+    padding:14px 18px;border-radius:14px;border:3px solid transparent;
+    background:rgba(255,255,255,.95);color:var(--texto-osc);
+    outline:none;transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  #nombre::placeholder{color:#9a7aa0;font-weight:600;}
+  #nombre:focus{border-color:var(--rosa-vivo);}
+  #nombre.error{border-color:var(--rojo);animation:tiembla .35s;}
+  .aviso-nombre{display:none;color:#ffd0d8;font-weight:700;margin-top:8px;font-size:.95rem;}
+  @keyframes tiembla{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+
+  /* ---------- BOTONES ---------- */
+  .btn{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:1.25rem;
+    letter-spacing:.5px;
+    border:none;
+    border-radius:50px;
+    padding:15px 42px;
+    cursor:pointer;
+    color:var(--texto-osc);
+    background:linear-gradient(180deg,var(--amarillo),#ffba08);
+    box-shadow:0 6px 0 #c98a00, 0 12px 22px rgba(0,0,0,.4);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a00,0 6px 12px rgba(0,0,0,.35);}
+
+  /* ---------- BARRA QUIZ ---------- */
+  .barra-top{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;gap:14px;
+  }
+  .nombre-jug{
+    font-family:'Fredoka',sans-serif;font-size:.95rem;color:var(--rosa-claro);
+    font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;
+  }
+  .marcador{
+    font-family:'Fredoka',sans-serif;font-weight:600;
+    background:var(--amarillo);color:var(--texto-osc);
+    padding:6px 16px;border-radius:30px;font-size:1rem;white-space:nowrap;
+    box-shadow:0 4px 0 #c98a00;
+  }
+  .contador{
+    font-family:'Fredoka',sans-serif;font-size:.9rem;color:var(--crema);
+    margin-bottom:6px;font-weight:500;
+  }
+  .progreso{
+    height:12px;width:100%;
+    background:rgba(0,0,0,.3);
+    border-radius:20px;overflow:hidden;margin-bottom:22px;
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .progreso-relleno{
+    height:100%;width:0%;
+    background:linear-gradient(90deg, var(--rosa-vivo), var(--morado));
+    border-radius:20px;transition:width .4s ease;
+  }
+
+  /* ---------- PREGUNTA ---------- */
+  .etiqueta-tema{
+    display:inline-block;
+    font-family:'Fredoka',sans-serif;
+    font-size:.8rem;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+    background:rgba(255,93,143,.22);
+    color:var(--rosa-claro);
+    border:1px solid rgba(255,93,143,.45);
+    padding:4px 14px;border-radius:30px;margin-bottom:12px;
+  }
+  .pregunta{
+    font-family:'Fredoka',sans-serif;
+    font-weight:500;
+    font-size:clamp(1.3rem,4.6vw,1.7rem);
+    line-height:1.25;
+    margin-bottom:20px;
+    animation:aparece .35s ease;
+  }
+  .opciones{display:flex;flex-direction:column;gap:12px;}
+  .opcion{
+    font-family:'Nunito',sans-serif;
+    font-weight:700;
+    font-size:1.08rem;
+    text-align:left;
+    background:rgba(255,255,255,.95);
+    color:var(--texto-osc);
+    border:3px solid transparent;
+    border-radius:16px;
+    padding:15px 18px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    box-shadow:0 5px 0 rgba(0,0,0,.3);
+  }
+  .opcion:hover:not(.bloqueada){transform:translateY(-2px);background:#fff;border-color:var(--rosa-vivo);}
+  .opcion.bloqueada{cursor:default;}
+  .opcion.correcta{
+    background:linear-gradient(180deg,#b6f7c9,var(--verde-ok));
+    border-color:var(--verde-ok-osc);color:#063d1e;
+  }
+  .opcion.incorrecta{
+    background:linear-gradient(180deg,#ffc1cd,var(--rojo));
+    border-color:var(--rojo-osc);color:#4d0011;
+  }
+
+  /* ---------- FEEDBACK ---------- */
+  .feedback{
+    margin-top:18px;
+    border-radius:16px;
+    padding:14px 18px;
+    font-size:1.02rem;
+    line-height:1.5;
+    display:none;
+    animation:aparece .3s ease;
+  }
+  .feedback.ok{background:rgba(67,214,117,.18);border:1px solid var(--verde-ok);}
+  .feedback.mal{background:rgba(255,88,116,.18);border:1px solid var(--rojo);}
+  .feedback .res{font-family:'Fredoka',sans-serif;font-weight:600;display:block;margin-bottom:4px;font-size:1.1rem;}
+  .feedback.ok .res{color:#b6f7c9;}
+  .feedback.mal .res{color:#ffb3c0;}
+
+  .pie-quiz{margin-top:20px;text-align:center;min-height:60px;}
+
+  /* ---------- RESULTADO ---------- */
+  #resultado{text-align:center;display:none;animation:aparece .5s ease;}
+  #resultado .titulo-grande{
+    font-family:'Fredoka',sans-serif;font-weight:700;
+    font-size:clamp(1.9rem,6.5vw,2.6rem);
+    background:linear-gradient(180deg,var(--rosa-claro),var(--rosa-vivo));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:4px;
+  }
+  .circulo-nota{
+    width:170px;height:170px;border-radius:50%;
+    margin:18px auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:conic-gradient(var(--rosa-vivo) var(--ang,0deg), rgba(255,255,255,.12) 0deg);
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .circulo-nota::before{
+    content:"";position:absolute;inset:14px;border-radius:50%;
+    background:var(--fondo-1);
+  }
+  .circulo-nota .dato{position:relative;z-index:1;}
+  .circulo-nota .grande{font-family:'Fredoka',sans-serif;font-weight:700;font-size:2.6rem;color:var(--blanco);line-height:1;}
+  .circulo-nota .peq{font-family:'Nunito',sans-serif;font-weight:700;color:var(--crema);font-size:1rem;margin-top:4px;}
+  .mensaje-final{
+    font-family:'Fredoka',sans-serif;font-weight:500;
+    font-size:1.25rem;color:var(--crema);margin:8px 0 22px;
+  }
+
+  @keyframes aparece{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes latido{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  .latido{animation:latido .4s ease;}
+
+  @media(max-width:480px){
+    .marco{padding:22px 16px 26px;border-radius:22px;}
+    .btn{font-size:1.1rem;padding:14px 34px;}
+    .opcion{font-size:1rem;padding:13px 15px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="marco">
+
+  <!-- ===== INICIO ===== -->
+  <section id="inicio">
+    <h1 class="titulo-grande">Los Mamíferos</h1>
+    <p class="sub">Test completo &middot; 1º ESO</p>
+
+    <div class="campo-nombre">
+      <label for="nombre">Escribe tu nombre para empezar:</label>
+      <input id="nombre" type="text" maxlength="40" placeholder="Tu nombre y apellido" autocomplete="off"
+             onkeydown="if(event.key==='Enter'){empezar();}">
+      <div class="aviso-nombre" id="aviso-nombre">Escribe tu nombre antes de empezar.</div>
+    </div>
+
+    <div class="tarjeta-info">
+      <div class="linea"><span class="punto t"></span> <span><b>40 preguntas</b> que cubren <b>casi todo el tema</b>.</span></div>
+      <div class="linea"><span class="punto a"></span> <span>Acierta para sumar <b>puntos</b> y subir tu marcador.</span></div>
+      <div class="linea"><span class="punto c"></span> <span>Tras cada respuesta verás <b>la explicación</b>.</span></div>
+    </div>
+    <button class="btn" onclick="empezar()">¡Empezar!</button>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="quiz" style="display:none;">
+    <div class="barra-top">
+      <span class="nombre-jug" id="nombre-jug"></span>
+      <span class="marcador" id="marcador">0 puntos</span>
+    </div>
+    <div class="contador" id="contador">Pregunta 1 de 40</div>
+    <div class="progreso"><div class="progreso-relleno" id="progreso"></div></div>
+
+    <span class="etiqueta-tema" id="tema">Tema</span>
+    <p class="pregunta" id="pregunta">...</p>
+    <div class="opciones" id="opciones"></div>
+
+    <div class="feedback" id="feedback">
+      <span class="res" id="feedback-res"></span>
+      <span id="feedback-texto"></span>
+    </div>
+
+    <div class="pie-quiz" id="pie"></div>
+  </section>
+
+  <!-- ===== RESULTADO ===== -->
+  <section id="resultado">
+    <h1 class="titulo-grande" id="res-titulo">¡Test terminado!</h1>
+    <div class="circulo-nota" id="circulo">
+      <div class="dato">
+        <div class="grande" id="res-aciertos">0/40</div>
+        <div class="peq" id="res-pct">0%</div>
+      </div>
+    </div>
+    <p class="mensaje-final" id="res-mensaje"></p>
+    <button class="btn" onclick="reiniciar()">Jugar otra vez</button>
+  </section>
+
+</div>
+
+<script>
+/* ====== CONTENIDO (fiel a la presentación "LOS MAMÍFEROS") ====== */
+const PREGUNTAS = [
+  // ¿QUÉ SON LOS MAMÍFEROS?
+  { tema:"¿Qué son los mamíferos?",
+    q:"¿Qué tipo de animales son los mamíferos?",
+    op:["Invertebrados acuáticos","Vertebrados adaptados a tierra, agua y aire","Solo animales terrestres"], c:1,
+    exp:"Los mamíferos son vertebrados adaptados a la tierra, al agua y al aire." },
+  { tema:"¿Qué son los mamíferos?",
+    q:"¿Con qué está cubierto el cuerpo de los mamíferos?",
+    op:["Con escamas","Con plumas","Con pelo"], c:2,
+    exp:"Los mamíferos tienen el cuerpo cubierto de pelo." },
+  { tema:"¿Qué son los mamíferos?",
+    q:"¿Qué glándulas tienen las hembras de los mamíferos para alimentar a las crías?",
+    op:["Glándulas mamarias","Glándulas sudoríparas","Glándulas salivales"], c:0,
+    exp:"Las hembras tienen glándulas mamarias para alimentar a las crías." },
+  { tema:"¿Qué son los mamíferos?",
+    q:"La temperatura de los mamíferos es constante. ¿Cómo se llaman estos animales?",
+    op:["Ectotermos","Endotermos","Variotermos"], c:1,
+    exp:"Los mamíferos son endotermos: tienen una temperatura constante." },
+  { tema:"¿Qué son los mamíferos?",
+    q:"¿Cómo respiran los mamíferos, incluso los acuáticos como las ballenas?",
+    op:["Por branquias","Por la piel","Siempre por pulmones"], c:2,
+    exp:"Los mamíferos respiran siempre por pulmones, incluso los acuáticos." },
+  { tema:"¿Qué son los mamíferos?",
+    q:"¿Cuántas extremidades tienen los mamíferos?",
+    op:["Dos","Cuatro","Seis"], c:1,
+    exp:"Los mamíferos tienen cuatro extremidades adaptadas a correr, nadar, volar..." },
+  { tema:"¿Qué son los mamíferos?",
+    q:"¿Tienen cola los mamíferos?",
+    op:["Ninguno tiene cola","La mayoría tienen cola","Solo los acuáticos tienen cola"], c:1,
+    exp:"La mayoría de los mamíferos tienen cola." },
+
+  // PARTES DEL CUERPO
+  { tema:"Partes del cuerpo",
+    q:"¿Qué tienen los mamíferos en la cabeza?",
+    op:["Ojos, orejas y boca con dientes","Solo ojos y boca","Branquias y orificios nasales"], c:0,
+    exp:"La cabeza de los mamíferos tiene ojos, orejas y boca con dientes." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo son los oídos de los mamíferos?",
+    op:["Internos, sin parte visible","Externos (visibles)","No tienen oídos"], c:1,
+    exp:"Los mamíferos tienen oídos externos (visibles)." },
+  { tema:"Partes del cuerpo",
+    q:"¿Cómo son los dientes de los mamíferos?",
+    op:["Todos iguales","Diferenciados: incisivos, caninos y molares","No tienen dientes"], c:1,
+    exp:"Tienen los dientes diferenciados: incisivos, caninos y molares." },
+  { tema:"Partes del cuerpo",
+    q:"¿Para qué puede servir la cola de algunos mamíferos?",
+    op:["Solo para nadar","Para equilibrio, comunicación o agarre (prensil)","Para respirar"], c:1,
+    exp:"La cola puede servir para el equilibrio, la comunicación o el agarre (prensil)." },
+  { tema:"Partes del cuerpo",
+    q:"¿Qué significa que una cola sea \"prensil\"?",
+    op:["Que es muy larga","Que sirve para agarrarse","Que sirve para nadar"], c:1,
+    exp:"Una cola prensil es la que sirve para agarrarse." },
+  { tema:"Partes del cuerpo",
+    q:"¿Dónde están los pulmones de los mamíferos?",
+    op:["Fuera del cuerpo","Internos, protegidos por la caja torácica","Bajo la piel del lomo"], c:1,
+    exp:"Tienen pulmones internos, protegidos por la caja torácica." },
+
+  // NUTRICIÓN
+  { tema:"Nutrición",
+    q:"El caballo es un mamífero...",
+    op:["Carnívoro","Herbívoro","Omnívoro"], c:1,
+    exp:"El caballo es un mamífero herbívoro." },
+  { tema:"Nutrición",
+    q:"El león es un mamífero...",
+    op:["Herbívoro","Carnívoro","Filtrador"], c:1,
+    exp:"El león es un mamífero carnívoro." },
+  { tema:"Nutrición",
+    q:"¿Cómo se llaman los mamíferos como el oso o el ser humano, que comen plantas y animales?",
+    op:["Carnívoros","Herbívoros","Omnívoros"], c:2,
+    exp:"El oso y el ser humano son omnívoros: comen tanto plantas como animales." },
+  { tema:"Nutrición",
+    q:"¿Para qué sirven los incisivos?",
+    op:["Para cortar","Para desgarrar","Para triturar"], c:0,
+    exp:"Los incisivos sirven para cortar." },
+  { tema:"Nutrición",
+    q:"¿Para qué sirven los caninos?",
+    op:["Para triturar","Para desgarrar","Para cortar"], c:1,
+    exp:"Los caninos sirven para desgarrar." },
+  { tema:"Nutrición",
+    q:"¿Para qué sirven los molares?",
+    op:["Para cortar","Para desgarrar","Para triturar"], c:2,
+    exp:"Los molares sirven para triturar." },
+  { tema:"Nutrición",
+    q:"¿Por qué los dientes de los mamíferos están diferenciados?",
+    op:["Porque están adaptados a su dieta","Porque tienen muchos","Porque se les caen y crecen"], c:0,
+    exp:"Los dientes están diferenciados porque están adaptados a la dieta del mamífero." },
+  { tema:"Nutrición",
+    q:"¿Cómo es la digestión en los mamíferos herbívoros?",
+    op:["Más larga","Más rápida","No tienen digestión"], c:0,
+    exp:"En los mamíferos herbívoros la digestión es más larga." },
+
+  // RELACIÓN
+  { tema:"Relación",
+    q:"¿Cómo es el sistema nervioso de los mamíferos?",
+    op:["Poco desarrollado","Muy desarrollado","No tienen sistema nervioso"], c:1,
+    exp:"Los mamíferos tienen un sistema nervioso muy desarrollado." },
+  { tema:"Relación",
+    q:"¿Qué destaca de los mamíferos en cuanto a comportamiento?",
+    op:["Su alta inteligencia y adaptación","Que son los más lentos","Que no aprenden"], c:0,
+    exp:"Los mamíferos destacan por su alta inteligencia y capacidad de adaptación." },
+  { tema:"Relación",
+    q:"¿Con qué órganos producen sonidos los mamíferos para comunicarse?",
+    op:["Con las branquias","Con la siringe","Con las cuerdas vocales en la laringe"], c:2,
+    exp:"Se comunican mediante sonidos producidos por las cuerdas vocales en la laringe." },
+  { tema:"Relación",
+    q:"¿Qué sentidos tienen muy desarrollados los mamíferos?",
+    op:["Solo el oído","La vista, el olfato y el oído","Solo el gusto"], c:1,
+    exp:"Los mamíferos tienen muy desarrollados la vista, el olfato y el oído." },
+  { tema:"Relación",
+    q:"¿Qué mamíferos utilizan la ecolocalización?",
+    op:["Los caballos","Los leones","Los murciélagos"], c:2,
+    exp:"Algunos mamíferos, como los murciélagos, utilizan la ecolocalización." },
+
+  // REPRODUCCIÓN
+  { tema:"Reproducción",
+    q:"¿Qué tipo de fecundación tienen los mamíferos?",
+    op:["Externa","Interna","No tienen fecundación"], c:1,
+    exp:"Los mamíferos tienen fecundación interna." },
+  { tema:"Reproducción",
+    q:"¿Cómo nacen la mayoría de los mamíferos?",
+    op:["Son ovíparos","Son vivíparos","Son ovovivíparos"], c:1,
+    exp:"La mayoría de los mamíferos son vivíparos." },
+  { tema:"Reproducción",
+    q:"¿Dónde se desarrolla el embrión de los mamíferos?",
+    op:["En un huevo fuera del cuerpo","En el útero","En el agua"], c:1,
+    exp:"El embrión se desarrolla dentro del útero." },
+  { tema:"Reproducción",
+    q:"¿Qué órgano permite el intercambio de nutrientes entre la madre y el embrión?",
+    op:["La placenta","El marsupio","La cloaca"], c:0,
+    exp:"Los mamíferos tienen placenta para el intercambio de nutrientes." },
+  { tema:"Reproducción",
+    q:"¿Cómo son los cuidados a las crías en los mamíferos?",
+    op:["Nacen muchas crías y se cuidan solas","Nacen pocas crías pero reciben muchos cuidados","No cuidan a sus crías"], c:1,
+    exp:"Nacen pocas crías, pero reciben muchos cuidados." },
+  { tema:"Reproducción",
+    q:"¿De qué se alimentan las crías de los mamíferos?",
+    op:["De insectos","De leche materna","De plantas"], c:1,
+    exp:"Las crías se alimentan de leche materna." },
+
+  // CLASIFICACIÓN
+  { tema:"Clasificación",
+    q:"¿Cómo se llaman los mamíferos cuyas crías se desarrollan unidas a la placenta dentro de la madre?",
+    op:["Marsupiales","Placentarios","Monotremas"], c:1,
+    exp:"Son los mamíferos placentarios: las crías se desarrollan en el cuerpo de la madre unidas a la placenta." },
+  { tema:"Clasificación",
+    q:"¿Cuál de estos es un mamífero placentario?",
+    op:["El canguro","El ornitorrinco","El elefante"], c:2,
+    exp:"El perro, el elefante, el ser humano, los murciélagos, los delfines y las ballenas son mamíferos placentarios." },
+  { tema:"Clasificación",
+    q:"¿Cómo se llaman los mamíferos cuyas crías nacen muy pequeñas y terminan de desarrollarse en una bolsa?",
+    op:["Placentarios","Monotremas","Marsupiales"], c:2,
+    exp:"Son los marsupiales: las crías nacen muy pequeñas e inmaduras y terminan de desarrollarse en una bolsa." },
+  { tema:"Clasificación",
+    q:"¿Cómo se llama la bolsa donde terminan de desarrollarse las crías de los marsupiales?",
+    op:["Placenta","Marsupio","Útero"], c:1,
+    exp:"La bolsa donde terminan de desarrollarse las crías se llama marsupio." },
+  { tema:"Clasificación",
+    q:"¿Cuál de estos es un mamífero marsupial?",
+    op:["El delfín","El canguro","El humano"], c:1,
+    exp:"Son marsupiales el canguro, el koala y el demonio de Tasmania." },
+  { tema:"Clasificación",
+    q:"¿Cómo se llaman los mamíferos que ponen huevos?",
+    op:["Placentarios","Marsupiales","Monotremas"], c:2,
+    exp:"Los monotremas son mamíferos que ponen huevos." },
+  { tema:"Clasificación",
+    q:"¿Cuál de estos es un mamífero monotrema?",
+    op:["El ornitorrinco","El koala","La ballena"], c:0,
+    exp:"Son monotremas el ornitorrinco y la equidna." },
+
+  // CURIOSIDADES
+  { tema:"Curiosidades",
+    q:"¿Cuáles son los únicos mamíferos que vuelan?",
+    op:["Las ardillas voladoras","Los murciélagos","No hay mamíferos que vuelen"], c:1,
+    exp:"Los murciélagos son los únicos mamíferos que vuelan." },
+  { tema:"Curiosidades",
+    q:"¿Cómo respiran los delfines y las ballenas?",
+    op:["Por branquias, como los peces","Respiran aire (no tienen branquias)","Por la piel"], c:1,
+    exp:"Los delfines y las ballenas respiran aire: no tienen branquias." },
+  { tema:"Curiosidades",
+    q:"¿Qué mamíferos tienen cola prensil?",
+    op:["Los caballos","Los leones","Los monos"], c:2,
+    exp:"Algunos mamíferos, como los monos, tienen cola prensil (que sirve para agarrarse)." },
+  { tema:"Curiosidades",
+    q:"¿Qué mamífero tiene el cerebro más desarrollado?",
+    op:["El ser humano","El elefante","El delfín"], c:0,
+    exp:"El ser humano tiene el cerebro más desarrollado." },
+];
+
+/* ====== ESTADO ====== */
+let orden=[], idx=0, puntos=0, aciertos=0, bloqueado=false, nombreJug="";
+const TOTAL=PREGUNTAS.length;
+const PUNTOS_ACIERTO=10;
+
+const $=id=>document.getElementById(id);
+
+function barajar(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function empezar(){
+  const inp=$('nombre');
+  const val=inp.value.trim();
+  if(val===""){
+    inp.classList.add('error');
+    $('aviso-nombre').style.display='block';
+    inp.focus();
+    setTimeout(()=>inp.classList.remove('error'),400);
+    return;
+  }
+  nombreJug=val;
+  orden = barajar([...Array(TOTAL).keys()]);
+  idx=0; puntos=0; aciertos=0;
+  $('nombre-jug').textContent = nombreJug;
+  $('inicio').style.display='none';
+  $('resultado').style.display='none';
+  $('quiz').style.display='block';
+  mostrar();
+}
+
+function mostrar(){
+  bloqueado=false;
+  const p = PREGUNTAS[ orden[idx] ];
+  $('contador').textContent = `Pregunta ${idx+1} de ${TOTAL}`;
+  $('marcador').textContent = `${puntos} puntos`;
+  $('progreso').style.width = ((idx)/TOTAL*100)+'%';
+  $('tema').textContent = p.tema;
+  $('pregunta').textContent = p.q;
+
+  const indices = barajar([...Array(p.op.length).keys()]);
+  const cont = $('opciones'); cont.innerHTML='';
+  indices.forEach(i=>{
+    const btn=document.createElement('button');
+    btn.className='opcion';
+    btn.textContent=p.op[i];
+    btn.dataset.correcta = (i===p.c) ? "1":"0";
+    btn.onclick=()=>responder(btn);
+    cont.appendChild(btn);
+  });
+
+  $('feedback').style.display='none';
+  $('feedback').className='feedback';
+  $('pie').innerHTML='';
+}
+
+function responder(btn){
+  if(bloqueado) return;
+  bloqueado=true;
+  const p = PREGUNTAS[ orden[idx] ];
+  const acierto = btn.dataset.correcta==="1";
+
+  document.querySelectorAll('.opcion').forEach(o=>{
+    o.classList.add('bloqueada');
+    if(o.dataset.correcta==="1"){ o.classList.add('correcta'); }
+  });
+  if(!acierto){ btn.classList.add('incorrecta'); }
+
+  const fb=$('feedback');
+  if(acierto){
+    puntos += PUNTOS_ACIERTO; aciertos++;
+    $('marcador').textContent = `${puntos} puntos`;
+    $('marcador').classList.remove('latido'); void $('marcador').offsetWidth; $('marcador').classList.add('latido');
+    fb.className='feedback ok'; $('feedback-res').textContent='¡Correcto!';
+  }else{
+    fb.className='feedback mal'; $('feedback-res').textContent='No es correcta';
+  }
+  $('feedback-texto').textContent = p.exp;
+  fb.style.display='block';
+
+  const btnSig=document.createElement('button');
+  btnSig.className='btn';
+  btnSig.textContent = (idx+1<TOTAL) ? 'Siguiente' : 'Ver resultado';
+  btnSig.onclick=siguiente;
+  $('pie').appendChild(btnSig);
+}
+
+function siguiente(){
+  idx++;
+  if(idx<TOTAL){ mostrar(); }
+  else{ terminar(); }
+}
+
+function terminar(){
+  $('progreso').style.width='100%';
+  $('quiz').style.display='none';
+  $('resultado').style.display='block';
+  const pct = Math.round(aciertos/TOTAL*100);
+  $('res-aciertos').textContent = `${aciertos}/${TOTAL}`;
+  $('res-pct').textContent = `${pct}% de aciertos`;
+
+  const circ=$('circulo');
+  let a=0; const objetivo=pct*3.6;
+  const intv=setInterval(()=>{
+    a+=objetivo/30;
+    if(a>=objetivo){a=objetivo;clearInterval(intv);}
+    circ.style.setProperty('--ang', a+'deg');
+  },18);
+
+  let titulo, msg;
+  if(pct>=90){titulo=`¡Eres un experto en mamíferos, ${nombreJug}!`; msg='Casi perfecto. ¡Enhorabuena!';}
+  else if(pct>=70){titulo=`¡Muy bien, ${nombreJug}!`; msg='Has aprendido mucho sobre los mamíferos.';}
+  else if(pct>=50){titulo=`¡Buen trabajo, ${nombreJug}!`; msg='Vas por buen camino. Repasa y vuelve a intentarlo.';}
+  else{titulo=`¡A seguir practicando, ${nombreJug}!`; msg='Repasa el tema y juega otra vez para mejorar.';}
+  $('res-titulo').textContent=titulo;
+  $('res-mensaje').textContent=`${msg} Conseguiste ${puntos} puntos.`;
+}
+
+function reiniciar(){
+  $('resultado').style.display='none';
+  $('inicio').style.display='block';
+  $('nombre').value=nombreJug;
+}
+
+/* ====== burbujas decorativas ====== */
+(function(){
+  const n=14;
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    b.className='burbuja';
+    const size=8+Math.random()*34;
+    b.style.width=size+'px'; b.style.height=size+'px';
+    b.style.left=(Math.random()*100)+'vw';
+    b.style.animationDuration=(9+Math.random()*12)+'s';
+    b.style.animationDelay=(Math.random()*10)+'s';
+    document.body.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
